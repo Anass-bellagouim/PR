@@ -1,0 +1,94 @@
+version: '3.9'
+services:
+  auth-service:
+    build: ./auth-service
+    container_name: auth-service
+    env_file:
+      - ./auth-service/.env
+    ports:
+      - '4001:4001'
+    depends_on:
+      - auth-mongo
+
+  room-service:
+    build: ./room-service
+    container_name: room-service
+    env_file:
+      - ./room-service/.env
+    ports:
+      - '4002:4002'
+    depends_on:
+      - room-mongo
+
+  client-service:
+    build: ./client-service
+    container_name: client-service
+    env_file:
+      - ./client-service/.env
+    ports:
+      - '4003:4003'
+    depends_on:
+      - client-mongo
+
+  reservation-service:
+    build: ./reservation-service
+    container_name: reservation-service
+    env_file:
+      - ./reservation-service/.env
+    ports:
+      - '4004:4004'
+    depends_on:
+      - reservation-mongo
+      - room-service
+      - client-service
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    env_file:
+      - ./frontend/.env
+    ports:
+      - '3000:3000'
+    depends_on:
+      - auth-service
+      - room-service
+      - client-service
+      - reservation-service
+
+  auth-mongo:
+    image: mongo:7
+    container_name: auth-mongo
+    ports:
+      - '27017:27017'
+    volumes:
+      - auth_mongo_data:/data/db
+
+  room-mongo:
+    image: mongo:7
+    container_name: room-mongo
+    ports:
+      - '27018:27017'
+    volumes:
+      - room_mongo_data:/data/db
+
+  client-mongo:
+    image: mongo:7
+    container_name: client-mongo
+    ports:
+      - '27019:27017'
+    volumes:
+      - client_mongo_data:/data/db
+
+  reservation-mongo:
+    image: mongo:7
+    container_name: reservation-mongo
+    ports:
+      - '27020:27017'
+    volumes:
+      - reservation_mongo_data:/data/db
+
+volumes:
+  auth_mongo_data:
+  room_mongo_data:
+  client_mongo_data:
+  reservation_mongo_data:
